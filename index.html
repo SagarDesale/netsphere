@@ -484,17 +484,40 @@
       line-height: 1.52;
       letter-spacing: 0.01em;
       tab-size: 4;
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      cursor: text;
     }
     .cli-pane-dark {
       background-color: #05080f;
-      color: #e2e8f0;
+      color: #f8fafc;
+      user-select: text !important;
+      -webkit-user-select: text !important;
     }
     .cli-prompt-green {
       color: #22c55e;
       font-weight: 700;
     }
-    .cli-input-hinted::placeholder {
-      color: #94a3b8;
+    .cli-input-box {
+      flex: 1 1 0%;
+      min-width: 120px;
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none !important;
+      color: #f8fafc !important;
+      -webkit-text-fill-color: #f8fafc !important;
+      caret-color: #22c55e !important;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.45;
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      opacity: 1 !important;
+    }
+    .cli-input-box::placeholder {
+      color: #64748b;
+      -webkit-text-fill-color: #64748b;
       opacity: 1;
     }
   </style>
@@ -730,9 +753,9 @@
           <!-- Primary CLI Pane -->
           <div id="cli-primary-pane" class="flex-1 flex flex-col min-w-0 min-h-0 cli-pane-dark">
             <div id="cli-output" class="flex-1 overflow-y-auto px-3 py-2 cli-output text-slate-200 whitespace-pre-wrap"></div>
-            <div class="px-3 py-1.5 flex items-center gap-1.5 shrink-0 cli-pane-dark">
+            <div id="cli-primary-input-row" class="px-3 py-1.5 flex items-center gap-1.5 shrink-0 cli-pane-dark border-t border-slate-800/80">
               <span id="cli-prompt" class="font-mono text-[13px] cli-prompt-green shrink-0">CLI&gt;</span>
-              <input id="cli-input" type="text" autocomplete="off" spellcheck="false" placeholder="Press '?' for inline help, Tab to auto-complete, or click a quick command above..." class="flex-1 bg-transparent font-mono text-[13px] text-slate-100 cli-input-hinted focus:outline-none" />
+              <input id="cli-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type command here (e.g. show ip interface brief, ?, help)..." class="cli-input-box" />
             </div>
           </div>
 
@@ -744,9 +767,9 @@
               <select id="cli-split-device-select" class="bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-[11px] text-slate-200"></select>
             </div>
             <div id="cli-split-output" class="flex-1 overflow-y-auto p-2.5 cli-output text-slate-200 whitespace-pre-wrap"></div>
-            <div class="px-2.5 py-1.5 flex items-center gap-1.5 shrink-0 cli-pane-dark">
+            <div id="cli-split-input-row" class="px-2.5 py-1.5 flex items-center gap-1.5 shrink-0 cli-pane-dark border-t border-slate-800/80">
               <span id="cli-split-prompt" class="font-mono text-[13px] cli-prompt-green shrink-0">Split&gt;</span>
-              <input id="cli-split-input" type="text" autocomplete="off" spellcheck="false" placeholder="Press '?' for inline help, Tab to auto-complete, or click a quick command above..." class="flex-1 bg-transparent font-mono text-[13px] text-slate-100 cli-input-hinted focus:outline-none" />
+              <input id="cli-split-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type command here..." class="cli-input-box" />
             </div>
           </div>
         </div>
@@ -2139,7 +2162,7 @@
         return sub ? `${node.hostname} (${sub}) # ` : `${node.hostname} # `;
       }
       if (fam === 'f5-bigip') {
-        return `root@(${node.hostname})(cfg-sync Standalone)(Active)(/Common)(tmos)# `;
+        return `root@(${node.hostname})(tmos)# `;
       }
       if (fam === 'nokia-sros') {
         return m === 'config' ? `*A:${node.hostname}>config# ` : `*A:${node.hostname}# `;
@@ -2175,7 +2198,7 @@
       if (!node) return;
       const cmd = String(rawCmd || '').trim();
       const promptStr = getCliPrompt(node).trimEnd();
-      node.cliState.buffer.push(`${promptStr}${cmd}`);
+      node.cliState.buffer.push(`${promptStr} ${cmd}`);
 
       if (!cmd) {
         renderCliDrawer();
@@ -2848,7 +2871,7 @@
       updateOsHeaderBadge();
       state.selectedNodeId = node.id;
       renderTopology();
-      openDeviceCliTab(node.id);
+      openDeviceCliTab(node.id, true);
       refreshQuickPingSelect();
       saveStateOffline(false);
       showToast(`Deployed ${node.hostname} (${DEVICE_CATALOG[typeKey].label}).`, 'success');
@@ -2859,14 +2882,14 @@
       if (!node) return;
       state.selectedNodeId = node.id;
       syncNodeSelectionClasses();
-      openDeviceCliTab(node.id);
+      openDeviceCliTab(node.id, true);
       if (state.rightPanelVisible && state.rightTab === 'inspector') {
         renderInspector();
       }
       refreshQuickPingSelect();
     }
 
-    function openDeviceCliTab(nodeId) {
+    function openDeviceCliTab(nodeId, autoFocus = false) {
       const node = state.nodes.find(n => n.id === nodeId);
       if (!node) return;
       if (!state.openCliTabs.includes(node.id)) {
@@ -2882,6 +2905,9 @@
         updatePanelVisibility();
       }
       renderCliDrawer();
+      if (autoFocus) {
+        requestAnimationFrame(() => document.getElementById('cli-input')?.focus());
+      }
     }
 
     function renderCliDrawer() {
@@ -2920,6 +2946,7 @@
         btn.addEventListener('click', () => {
           state.activeCliDeviceId = btn.dataset.cliTab;
           renderCliDrawer();
+          document.getElementById('cli-input')?.focus();
         });
       });
 
@@ -2941,7 +2968,10 @@
           quickBar.innerHTML = `<span class="text-[10px] font-mono text-slate-500 shrink-0">${DEVICE_CATALOG[activeNode.type]?.os || fam}:</span>` +
             quickCmds.map(c => `<button data-qcmd="${c.replace(/"/g, '&quot;')}" class="cli-qcmd-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10.5px] font-mono text-sky-200 border border-slate-700 shrink-0 transition">${c}</button>`).join('');
           quickBar.querySelectorAll('.cli-qcmd-btn').forEach(b => {
-            b.addEventListener('click', () => executeDeviceCommand(activeNode.id, b.dataset.qcmd));
+            b.addEventListener('click', () => {
+              executeDeviceCommand(activeNode.id, b.dataset.qcmd);
+              document.getElementById('cli-input')?.focus();
+            });
           });
         }
         promptEl.textContent = getCliPrompt(activeNode).trim();
@@ -3247,7 +3277,7 @@
         </div>
       `;
 
-      document.getElementById('insp-open-cli')?.addEventListener('click', () => openDeviceCliTab(node.id));
+      document.getElementById('insp-open-cli')?.addEventListener('click', () => openDeviceCliTab(node.id, true));
       document.getElementById('insp-delete-node')?.addEventListener('click', () => {
         state.nodes = state.nodes.filter(n => n.id !== node.id);
         state.links = state.links.filter(l => l.srcId !== node.id && l.dstId !== node.id);
@@ -3637,7 +3667,7 @@
         const node = state.nodes.find(n => n.id === srcId);
         const res = simulateIcmpPacket(srcId, dstVal, 'ICMP');
         if (node) {
-          openDeviceCliTab(node.id);
+          openDeviceCliTab(node.id, true);
           node.cliState.buffer.push(`ping ${dstVal}`, ...res.lines);
           renderCliDrawer();
         }
@@ -3645,14 +3675,26 @@
       });
 
       const cliInput = document.getElementById('cli-input');
+      const primaryPane = document.getElementById('cli-primary-pane');
+      primaryPane?.addEventListener('click', () => {
+        if (!window.getSelection()?.toString()) {
+          cliInput?.focus();
+        }
+      });
+
       cliInput?.addEventListener('keydown', (e) => {
-        const node = state.nodes.find(n => n.id === state.activeCliDeviceId);
+        let node = state.nodes.find(n => n.id === state.activeCliDeviceId);
+        if (!node && state.nodes.length > 0) {
+          openDeviceCliTab(state.nodes[0].id, false);
+          node = state.nodes[0];
+        }
         if (!node) return;
         if (e.key === 'Enter') {
           e.preventDefault();
           const val = cliInput.value;
           cliInput.value = '';
           executeDeviceCommand(node.id, val);
+          cliInput.focus();
         } else if (e.key === 'ArrowUp') {
           e.preventDefault();
           const hist = node.cliState.history || [];
@@ -3681,6 +3723,13 @@
       });
 
       const splitInput = document.getElementById('cli-split-input');
+      const secondaryPane = document.getElementById('cli-secondary-pane');
+      secondaryPane?.addEventListener('click', (e) => {
+        if (e.target.tagName !== 'SELECT' && !window.getSelection()?.toString()) {
+          splitInput?.focus();
+        }
+      });
+
       splitInput?.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
@@ -3688,6 +3737,7 @@
           const val = splitInput.value;
           splitInput.value = '';
           if (targetId) executeDeviceCommand(targetId, val);
+          splitInput.focus();
         }
       });
       document.getElementById('cli-split-device-select')?.addEventListener('change', (e) => {

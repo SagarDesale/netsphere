@@ -149,6 +149,8 @@
     .w-8 { width: 2rem; }
     .h-8 { height: 2rem; }
     .w-14 { width: 3.5rem; }
+    .w-56 { width: 14rem; }
+    .w-64 { width: 16rem; }
 
     /* Colors & Backgrounds */
     .bg-slate-950 { background-color: #020617; }
@@ -292,6 +294,7 @@
     .text-xs { font-size: 0.75rem; line-height: 1rem; }
     .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
     .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-left { text-align: left; }
     .font-medium { font-weight: 500; }
     .font-semibold { font-weight: 600; }
     .font-bold { font-weight: 700; }
@@ -325,12 +328,15 @@
     .hover\:bg-slate-800:hover { background-color: #1e293b; }
     .hover\:bg-slate-700:hover { background-color: #334155; }
     .hover\:bg-sky-500:hover { background-color: #0ea5e9; }
+    .hover\:bg-sky-600\/25:hover { background-color: rgba(2, 132, 199, 0.28); }
     .hover\:bg-indigo-500:hover { background-color: #6366f1; }
     .hover\:bg-emerald-600:hover { background-color: #059669; }
     .hover\:bg-emerald-500:hover { background-color: #10b981; }
     .hover\:bg-emerald-600\/30:hover { background-color: rgba(5, 150, 105, 0.32); }
     .hover\:bg-amber-500:hover { background-color: #f59e0b; }
+    .hover\:bg-amber-600\/25:hover { background-color: rgba(217, 119, 6, 0.28); }
     .hover\:bg-cyan-600\/30:hover { background-color: rgba(8, 145, 178, 0.32); }
+    .hover\:bg-rose-600\/25:hover { background-color: rgba(225, 29, 72, 0.28); }
     .hover\:bg-rose-600\/30:hover { background-color: rgba(225, 29, 72, 0.32); }
     .hover\:bg-rose-500\/30:hover { background-color: rgba(244, 63, 94, 0.32); }
     .hover\:text-white:hover { color: #ffffff; }
@@ -697,6 +703,27 @@
 
         <div id="nodes-layer" class="absolute inset-0 w-full h-full z-20"></div>
 
+        <!-- Floating Device Right-Click Context Menu -->
+        <div id="device-context-menu" class="hidden absolute z-50 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl p-1.5 w-56 space-y-1">
+          <div class="px-2 py-1 border-b border-slate-800 flex items-center justify-between gap-1">
+            <span id="ctx-device-title" class="text-xs font-bold text-white font-mono truncate">Device</span>
+            <span id="ctx-device-model" class="text-[10px] font-mono text-slate-400 truncate"></span>
+          </div>
+          <button id="ctx-connect-cable" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-amber-200 hover:bg-amber-600/25 flex items-center gap-2 transition">
+            <span>🔌</span><span>Connect Cable Connections</span>
+          </button>
+          <button id="ctx-interfaces" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-sky-200 hover:bg-sky-600/25 flex items-center gap-2 transition">
+            <span>🖧</span><span>Interfaces</span>
+          </button>
+          <button id="ctx-open-cli" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-emerald-200 hover:bg-emerald-600/30 flex items-center gap-2 transition">
+            <span>💻</span><span>Open CLI Console</span>
+          </button>
+          <div class="border-t border-slate-800 my-0.5"></div>
+          <button id="ctx-delete-device" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-300 hover:bg-rose-600/25 flex items-center gap-2 transition">
+            <span>🗑</span><span>Delete Device</span>
+          </button>
+        </div>
+
         <!-- Floating Connection Manager Popover (Appears when clicking a link) -->
         <div id="link-action-popover" class="hidden absolute z-40 bg-slate-900 border border-sky-500/50 rounded-xl shadow-2xl p-2.5 w-64 space-y-2">
           <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
@@ -725,7 +752,7 @@
         <div id="canvas-empty-hint" class="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
           <div class="bg-slate-900/80 border border-slate-800 rounded-2xl px-6 py-4 text-center max-w-md shadow-xl">
             <p class="text-sm font-semibold text-slate-200">Blank Topology Canvas Ready</p>
-            <p class="text-xs text-slate-400 mt-1">Select a vendor tab on the left and drag or click <span class="text-sky-300 font-semibold">+ Add</span> on any hardware appliance, click <span class="text-cyan-300 font-semibold">Virtual Internet</span>, or open <span class="text-indigo-300 font-semibold">Guided Lab</span> in the top-right.</p>
+            <p class="text-xs text-slate-400 mt-1">Select a vendor tab on the left and drag or click <span class="text-sky-300 font-semibold">+ Add</span> on any hardware appliance, click <span class="text-cyan-300 font-semibold">Virtual Internet</span>, or right-click any placed device for options.</p>
           </div>
         </div>
       </div>
@@ -1302,15 +1329,15 @@
       'cisco-nxos': ['show interface brief', 'show ip route', 'show vlan brief', 'show vpc', 'configure terminal'],
       'cisco-asa': ['show interface ip brief', 'show nameif', 'show route', 'show access-list', 'configure terminal'],
       'junos': ['show interfaces terse', 'show route', 'configure', 'show | compare', 'commit check', 'commit'],
-      'arista-eos': ['show ip interface brief', 'show ip route', 'show mlag', 'show ip bgp summary', 'configure terminal'],
-      'nokia-sros': ['show router interface', 'show router route-table', 'show port', 'configure router interface', 'admin save'],
-      'ciena-saos': ['port show', 'interface show', 'route show', 'ospf neighbor show', 'configuration save'],
+      'arista-eos': ['show ip interface brief', 'show ip route', 'show interfaces status', 'show mlag', 'show ip bgp summary', 'show running-config', 'configure terminal'],
+      'nokia-sros': ['show router interface', 'show router route-table', 'show port', 'show service service-using', 'show system information', 'configure router interface "system" address 10.255.0.1/32', 'admin save'],
+      'ciena-saos': ['port show', 'interface show', 'route show', 'vlan show', 'lldp show neighbors', 'interface create ip-interface mgmt ip 10.10.10.2/24', 'configuration save'],
       'paloalto': ['show interface all', 'show routing route', 'show zone all', 'configure', 'commit'],
       'fortigate': ['get system status', 'get system interface', 'get router info routing-table all', 'config system interface'],
       'f5-bigip': ['tmsh show sys version', 'tmsh show net interface', 'tmsh show ltm virtual', 'tmsh show ltm pool', 'tmsh save sys config'],
       'dell-os10': ['show ip interface brief', 'show ip route', 'show interface status', 'show vlt detail', 'configure terminal'],
       'peripheral-os': ['show status', 'show config', 'show interfaces', 'show services', 'ping 192.168.1.1'],
-      'host': ['ip a', 'ip r', 'systemctl status', 'ss -tulpn', 'dmidecode', 'ls', 'nslookup google.com', 'curl google.com', 'ping 1.1.1.1']
+      'host': ['ip a', 'ip r', 'nmcli device status', 'systemctl status', 'ss -tulpn', 'uname -a', 'df -h', 'free -m', 'dmidecode', 'cat 01-netplan-eth0.yaml', 'ping 1.1.1.1']
     };
 
     const VENDOR_SOFTWARE_STACKS = {
@@ -1642,6 +1669,7 @@
       linkSourceId: null,
       selectedNodeId: null,
       selectedLinkId: null,
+      contextMenuNodeId: null,
       activeLabId: 'ccna1',
       rightTab: 'lab',
       rightPanelVisible: false,
@@ -2352,27 +2380,141 @@
       if (fam === 'nokia-sros' || fam === 'ciena-saos') {
         if (lower === '?' || lower === 'help') {
           node.cliState.buffer.push(fam === 'nokia-sros'
-            ? 'Nokia SR OS / SR Linux: show router interface | show router route-table | show port | configure router interface | admin save'
-            : 'Ciena SAOS: port show | interface show | route show | configuration save');
-        } else if (lower.includes('interface') && lower.startsWith('show')) {
+            ? 'Nokia SR OS / SR Linux Commands:\n  show router interface | show router route-table | show port | show service service-using | show system information | show router bgp summary\n  configure router interface "<name>" address <ip>/<prefix> | configure router static-route-entry <prefix>/<mask> next-hop <ip>\n  admin display-config | admin save | ping <ip>'
+            : 'Ciena SAOS Commands:\n  port show | interface show | route show | vlan show | lldp show neighbors | system show\n  interface create ip-interface <name> ip <ip>/<prefix> [port <port>] | port set port <port> state enable|disable\n  route add destination <prefix>/<prefix> gateway <ip> | configuration show | configuration save | ping <ip>');
+        } else if (fam === 'nokia-sros' && (lower === 'show router interface' || lower === 'show interface')) {
+          node.cliState.buffer.push('===============================================================================\nInterface Table (Router: Base)\n===============================================================================\nInterface-Name                   Adm       Opr(v4/v6)  Mode    Port/SapId\n   IP-Address                                                    PfxState\n-------------------------------------------------------------------------------');
           Object.entries(node.interfaces).forEach(([p, i]) => {
-            node.cliState.buffer.push(`Port ${p.padEnd(14)} Link:${isPortPhysicallyUp(node, p) ? 'Up' : 'Down'}   IP:${i.ip || 'unassigned'}`);
+            const adm = i.adminUp !== false ? 'Up' : 'Down';
+            const opr = isPortPhysicallyUp(node, p) ? 'Up/--' : 'Down/--';
+            node.cliState.buffer.push(`${('if-' + p).padEnd(33)}${adm.padEnd(10)}${opr.padEnd(12)}Network ${p}`);
+            node.cliState.buffer.push(`   ${i.ip ? `${i.ip}/24` : 'Unassigned'}`);
           });
-        } else if (lower.includes('route') && lower.startsWith('show')) {
+        } else if (fam === 'nokia-sros' && (lower === 'show router route-table' || lower === 'show route')) {
           const rts = getEffectiveRoutingTable(node);
-          node.cliState.buffer.push(rts.length ? rts.map(r => `${r.prefix}/${r.mask} -> ${r.nextHop} (${r.proto})`).join('\n') : 'Route table empty.');
-        } else if (lower === 'port show' || lower === 'show port') {
-          Object.keys(node.interfaces).forEach(p => {
-            node.cliState.buffer.push(`Port ${p}: Admin=${node.interfaces[p].adminUp !== false ? 'Enabled' : 'Disabled'} Oper=${isPortPhysicallyUp(node, p) ? 'Up' : 'Down'}`);
+          node.cliState.buffer.push('===============================================================================\nRoute Table (Router: Base)\n===============================================================================\nDest Prefix[Flags]                            Type    Proto     Age        Pref\n      Next Hop[Interface Name]                                    Metric\n-------------------------------------------------------------------------------');
+          if (rts.length) {
+            rts.forEach(r => {
+              const proto = r.proto === 'C' ? 'Local' : (r.proto === 'S' ? 'Static' : 'BGP/GW');
+              node.cliState.buffer.push(`${(r.prefix + '/' + r.mask).padEnd(46)}Remote  ${proto.padEnd(10)}00h14m00s  5`);
+              node.cliState.buffer.push(`      ${r.nextHop}${r.outPort ? ' (' + r.outPort + ')' : ''}`);
+            });
+          } else {
+            node.cliState.buffer.push('No. of Routes: 0');
+          }
+        } else if (fam === 'nokia-sros' && lower === 'show port') {
+          node.cliState.buffer.push('===============================================================================\nPorts on Slot 1\n===============================================================================\nPort        Admin Link Port    Cfg  Oper LAG/ Port   Port   Port   C/QSFP/SFP\nId          State      State   MTU  MTU  Bndl Mode   Encp   Type   Type\n-------------------------------------------------------------------------------');
+          Object.entries(node.interfaces).forEach(([p, i]) => {
+            const adm = i.adminUp !== false ? 'Up' : 'Down';
+            const opr = isPortPhysicallyUp(node, p) ? 'Up' : 'Down';
+            node.cliState.buffer.push(`${p.padEnd(12)}${adm.padEnd(6)}${opr.padEnd(5)}${opr.padEnd(8)}9212 9212 -    netw   null   xcme   100G-QSFP28`);
           });
+        } else if (fam === 'nokia-sros' && (lower === 'show system information' || lower === 'show version')) {
+          node.cliState.buffer.push(`System Name            : ${node.hostname}\nSystem Type            : ${spec.label}\nSystem Version         : ${spec.os}\nSystem Up Time         : 14 days, 06:22:18.40\nLast Booted Config     : cf3:\\config.cfg\nLast Saved Config      : cf3:\\config.cfg`);
+        } else if (fam === 'nokia-sros' && lower === 'show service service-using') {
+          node.cliState.buffer.push('===============================================================================\nServices\n===============================================================================\nServiceId    Type      Adm   Opr   CustomerId   Service Name\n-------------------------------------------------------------------------------\n100          VPRN      Up    Up    1            Enterprise-L3VPN-100\n200          VPLS      Up    Up    1            Metro-EVPN-200');
+        } else if (fam === 'nokia-sros' && lower.startsWith('configure router interface ')) {
+          // e.g. configure router interface "to-core" address 10.1.1.1/30 port 1/1/1
+          const ipMatch = cmd.match(/address\s+(\d+\.\d+\.\d+\.\d+)(?:\/(\d+))?/i);
+          const portMatch = cmd.match(/port\s+([^\s]+)/i);
+          const targetPort = (portMatch && node.interfaces[portMatch[1]]) ? portMatch[1] : Object.keys(node.interfaces)[0];
+          if (ipMatch && targetPort) {
+            const pfx = Number(ipMatch[2] || 24);
+            const mInt = prefixToMaskInt(pfx) || 0xffffff00;
+            const mStr = [24, 16, 8, 0].map(s => (mInt >>> s) & 255).join('.');
+            node.interfaces[targetPort].ip = ipMatch[1];
+            node.interfaces[targetPort].mask = mStr;
+            node.interfaces[targetPort].adminUp = true;
+            renderTopology();
+            renderInspector();
+            node.cliState.buffer.push(`*A:${node.hostname}>config>router>if# Configured ${ipMatch[1]}/${pfx} on port ${targetPort}`);
+          } else {
+            node.cliState.mode = 'config';
+            node.cliState.buffer.push(`*A:${node.hostname}>config>router>if# Entered router interface context`);
+          }
+        } else if (fam === 'nokia-sros' && lower.startsWith('configure router static-route-entry ')) {
+          const m = cmd.match(/static-route-entry\s+(\d+\.\d+\.\d+\.\d+)\/(\d+)\s+next-hop\s+(\d+\.\d+\.\d+\.\d+)/i);
+          if (m) {
+            const mInt = prefixToMaskInt(Number(m[2])) || 0xffffff00;
+            const mStr = [24, 16, 8, 0].map(s => (mInt >>> s) & 255).join('.');
+            node.staticRoutes.push({ prefix: m[1], mask: mStr, nextHop: m[3] });
+            node.cliState.buffer.push(`Added SR OS static route ${m[1]}/${m[2]} -> ${m[3]}`);
+          }
+        } else if (fam === 'nokia-sros' && lower === 'admin display-config') {
+          const lines = Object.entries(node.interfaces).map(([p, i]) => `        interface "if-${p}"\n            address ${i.ip || '0.0.0.0'}/24\n            port ${p}\n            ${i.adminUp !== false ? 'no shutdown' : 'shutdown'}\n        exit`);
+          node.cliState.buffer.push(`# TiMOS-B-23.10.R2\nconfigure\n    system\n        name "${node.hostname}"\n    exit\n    router Base\n${lines.join('\n')}\n    exit\nexit`);
+        } else if (fam === 'ciena-saos' && (lower === 'port show' || lower === 'show port')) {
+          node.cliState.buffer.push('+---------+--------+--------+----------+----------+-----------+-----------+\n| Port    | Type   | Admin  | Oper     | Speed    | Duplex    | AutoNeg   |\n+---------+--------+--------+----------+----------+-----------+-----------+');
+          Object.entries(node.interfaces).forEach(([p, i]) => {
+            const adm = i.adminUp !== false ? 'Enable' : 'Disable';
+            const opr = isPortPhysicallyUp(node, p) ? 'Up' : 'Down';
+            node.cliState.buffer.push(`| ${p.padEnd(7)} | 100GbE | ${adm.padEnd(6)} | ${opr.padEnd(8)} | 100000   | Full      | On        |`);
+          });
+        } else if (fam === 'ciena-saos' && (lower === 'interface show' || lower === 'show interface')) {
+          node.cliState.buffer.push('+------------------+--------------------+--------+--------+-------------+\n| Interface Name   | IP Address/Mask    | Admin  | Oper   | Port        |\n+------------------+--------------------+--------+--------+-------------+');
+          Object.entries(node.interfaces).forEach(([p, i]) => {
+            const adm = i.adminUp !== false ? 'Enable' : 'Disable';
+            const opr = isPortPhysicallyUp(node, p) ? 'Up' : 'Down';
+            node.cliState.buffer.push(`| ${('ip-' + p).padEnd(16)} | ${(i.ip ? i.ip + '/24' : 'unassigned').padEnd(18)} | ${adm.padEnd(6)} | ${opr.padEnd(6)} | ${p.padEnd(11)} |`);
+          });
+        } else if (fam === 'ciena-saos' && (lower === 'route show' || lower === 'show route')) {
+          const rts = getEffectiveRoutingTable(node);
+          node.cliState.buffer.push('+--------------------+-----------------+-----------+----------+\n| Destination        | Gateway         | Interface | Protocol |\n+--------------------+-----------------+-----------+----------+');
+          rts.forEach(r => {
+            node.cliState.buffer.push(`| ${(r.prefix + '/' + r.mask).padEnd(18)} | ${r.nextHop.padEnd(15)} | ${(r.outPort || 'mgmt').padEnd(9)} | ${r.proto.padEnd(8)} |`);
+          });
+        } else if (fam === 'ciena-saos' && lower === 'vlan show') {
+          node.cliState.buffer.push('+------+----------------------------------+----------+\n| VLAN | Name                             | Status   |\n+------+----------------------------------+----------+');
+          Object.entries(node.vlans || { 1: 'default' }).forEach(([vid, vname]) => {
+            node.cliState.buffer.push(`| ${String(vid).padEnd(4)} | ${String(vname).padEnd(32)} | Active   |`);
+          });
+        } else if (fam === 'ciena-saos' && lower === 'lldp show neighbors') {
+          const peers = Object.keys(node.interfaces).map(p => {
+            const ep = getPeerEndpoint(node.id, p);
+            const pn = ep ? state.nodes.find(x => x.id === ep.peerId) : null;
+            return pn ? `Port ${p} -> Remote Chassis: ${pn.hostname} (Remote Port: ${ep.peerPort})` : null;
+          }).filter(Boolean);
+          node.cliState.buffer.push(peers.length ? peers.join('\n') : 'No LLDP neighbors discovered.');
+        } else if (fam === 'ciena-saos' && lower.startsWith('interface create ip-interface ')) {
+          // interface create ip-interface <name> ip <ip>/<prefix> [port <port>]
+          const ipMatch = cmd.match(/ip\s+(\d+\.\d+\.\d+\.\d+)(?:\/(\d+))?/i);
+          const portMatch = cmd.match(/port\s+([^\s]+)/i);
+          const targetPort = (portMatch && node.interfaces[portMatch[1]]) ? portMatch[1] : Object.keys(node.interfaces)[0];
+          if (ipMatch && targetPort) {
+            const pfx = Number(ipMatch[2] || 24);
+            const mInt = prefixToMaskInt(pfx) || 0xffffff00;
+            const mStr = [24, 16, 8, 0].map(s => (mInt >>> s) & 255).join('.');
+            node.interfaces[targetPort].ip = ipMatch[1];
+            node.interfaces[targetPort].mask = mStr;
+            node.interfaces[targetPort].adminUp = true;
+            renderTopology();
+            renderInspector();
+            node.cliState.buffer.push(`Created SAOS IP interface on port ${targetPort} (${ipMatch[1]}/${pfx})`);
+          }
+        } else if (fam === 'ciena-saos' && lower.startsWith('port set port ')) {
+          const m = cmd.match(/port\s+set\s+port\s+([^\s]+)\s+state\s+(enable|disable)/i);
+          if (m && node.interfaces[m[1]]) {
+            node.interfaces[m[1]].adminUp = m[2].toLowerCase() === 'enable';
+            renderTopology();
+            renderInspector();
+            node.cliState.buffer.push(`Port ${m[1]} administrative state set to ${m[2].toUpperCase()}`);
+          }
+        } else if (fam === 'ciena-saos' && lower.startsWith('route add ')) {
+          const m = cmd.match(/destination\s+(\d+\.\d+\.\d+\.\d+)\/(\d+)\s+gateway\s+(\d+\.\d+\.\d+\.\d+)/i);
+          if (m) {
+            const mInt = prefixToMaskInt(Number(m[2])) || 0xffffff00;
+            const mStr = [24, 16, 8, 0].map(s => (mInt >>> s) & 255).join('.');
+            node.staticRoutes.push({ prefix: m[1], mask: mStr, nextHop: m[3] });
+            node.cliState.buffer.push(`Added static route ${m[1]}/${m[2]} via ${m[3]}`);
+          }
         } else if (lower === 'admin save' || lower === 'configuration save') {
           saveStateOffline(false);
-          node.cliState.buffer.push('Configuration saved successfully.');
+          node.cliState.buffer.push(fam === 'nokia-sros' ? 'Writing configuration to cf3:\\config.cfg ... OK' : 'Saving SAOS startup-config to flash ... Completed.');
         } else if (lower.startsWith('configure')) {
           node.cliState.mode = 'config';
           node.cliState.buffer.push('Entered configuration context.');
         } else {
-          node.cliState.buffer.push(`OK: executed '${cmd}' on ${node.hostname}`);
+          node.cliState.buffer.push(`ERROR: Unrecognized command '${cmd}' (type '?' for ${spec.os} syntax)`);
         }
         renderCliDrawer();
         return;
@@ -2413,26 +2555,116 @@
 
       if (fam === 'host') {
         if (lower === '?' || lower === 'help') {
-          node.cliState.buffer.push('Host Commands: ip a | ip r | dmidecode | ls | systemctl status | ss -tulpn | nslookup <host> | curl <host> | ping <ip>');
-        } else if (lower === 'ip a' || lower === 'ip addr') {
-          node.cliState.buffer.push(formatIpInterfaceBrief(node));
-        } else if (lower === 'ip r' || lower === 'ip route') {
+          node.cliState.buffer.push('Enterprise Linux Server Commands:\n  ip a | ip addr | ip link | ip r | ip route | ip addr add <ip>/<pfx> dev <if> | ip route add <prefix>/<pfx> via <gw>\n  nmcli device status | nmcli connection show | ss -tulpn | netstat -rn | resolvectl status\n  systemctl status [service] | systemctl restart <service> | ps aux | top -b -n 1 | free -m | df -h | uname -a | uptime\n  dmidecode | lscpu | lsblk | ls | cat <file> | traceroute <ip> | nslookup <host> | dig <host> | curl <host> | ping <ip>');
+        } else if (lower === 'ip a' || lower === 'ip addr' || lower === 'ip address' || lower === 'ifconfig') {
+          let idx = 1;
+          const out = [`1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN\n    inet 127.0.0.1/8 scope host lo`];
+          Object.entries(node.interfaces).forEach(([p, i]) => {
+            idx++;
+            const up = isPortPhysicallyUp(node, p);
+            const flags = i.adminUp !== false ? (up ? 'BROADCAST,MULTICAST,UP,LOWER_UP' : 'NO-CARRIER,BROADCAST,MULTICAST,UP') : 'BROADCAST,MULTICAST';
+            const st = up ? 'UP' : 'DOWN';
+            out.push(`${idx}: ${p}: <${flags}> mtu 1500 state ${st} qlen 1000\n    link/ether 52:54:00:ab:cd:0${idx} brd ff:ff:ff:ff:ff:ff` + (i.ip ? `\n    inet ${i.ip}/24 brd 255.255.255.255 scope global ${p}` : ''));
+          });
+          node.cliState.buffer.push(out.join('\n'));
+        } else if (lower === 'ip link' || lower === 'nmcli device status') {
+          if (lower === 'nmcli device status') {
+            node.cliState.buffer.push('DEVICE      TYPE      STATE         CONNECTION');
+            Object.entries(node.interfaces).forEach(([p, i]) => {
+              const st = isPortPhysicallyUp(node, p) ? 'connected' : (i.adminUp !== false ? 'unavailable' : 'disconnected');
+              node.cliState.buffer.push(`${p.padEnd(12)}ethernet  ${st.padEnd(14)}corp-${p}`);
+            });
+          } else {
+            Object.entries(node.interfaces).forEach(([p, i], idx) => {
+              node.cliState.buffer.push(`${idx + 2}: ${p}: state ${isPortPhysicallyUp(node, p) ? 'UP' : 'DOWN'} mode DEFAULT mtu 1500`);
+            });
+          }
+        } else if (lower.startsWith('ip addr add ')) {
+          // ip addr add 192.168.10.50/24 dev eth0
+          const m = cmd.match(/ip\s+addr\s+add\s+(\d+\.\d+\.\d+\.\d+)(?:\/(\d+))?\s+dev\s+([^\s]+)/i);
+          if (m && node.interfaces[m[3]]) {
+            const pfx = Number(m[2] || 24);
+            const mInt = prefixToMaskInt(pfx) || 0xffffff00;
+            const mStr = [24, 16, 8, 0].map(s => (mInt >>> s) & 255).join('.');
+            node.interfaces[m[3]].ip = m[1];
+            node.interfaces[m[3]].mask = mStr;
+            node.interfaces[m[3]].adminUp = true;
+            renderTopology();
+            renderInspector();
+            saveStateOffline(false);
+            node.cliState.buffer.push(`Assigned ${m[1]}/${pfx} to ${m[3]}`);
+          } else {
+            node.cliState.buffer.push('Usage: ip addr add <ip>/<prefix> dev <interface>');
+          }
+        } else if (lower.startsWith('ip link set ')) {
+          const m = cmd.match(/ip\s+link\s+set\s+(?:dev\s+)?([^\s]+)\s+(up|down)/i);
+          if (m && node.interfaces[m[1]]) {
+            node.interfaces[m[1]].adminUp = m[2].toLowerCase() === 'up';
+            renderTopology();
+            renderInspector();
+            node.cliState.buffer.push(`Link ${m[1]} set ${m[2].toUpperCase()}`);
+          }
+        } else if (lower === 'ip r' || lower === 'ip route' || lower === 'route -n' || lower === 'netstat -rn') {
           const rts = getEffectiveRoutingTable(node);
-          node.cliState.buffer.push(rts.length ? rts.map(r => `${r.prefix}/${r.mask} via ${r.nextHop} dev ${r.outPort || 'eth0'}`).join('\n') : 'default via 192.168.1.1');
-        } else if (lower === 'dmidecode') {
+          node.cliState.buffer.push(rts.length ? rts.map(r => `${r.prefix === '0.0.0.0' ? 'default' : r.prefix + '/' + r.mask} via ${r.nextHop} dev ${r.outPort || Object.keys(node.interfaces)[0] || 'eth0'} proto static`).join('\n') : `default via ${node.gateway || '192.168.1.1'} dev ${Object.keys(node.interfaces)[0] || 'eth0'}`);
+        } else if (lower.startsWith('ip route add ')) {
+          const m = cmd.match(/ip\s+route\s+add\s+(default|\d+\.\d+\.\d+\.\d+(?:\/\d+)?)\s+via\s+(\d+\.\d+\.\d+\.\d+)/i);
+          if (m) {
+            if (m[1].toLowerCase() === 'default') {
+              node.gateway = m[2];
+            } else {
+              const [pfxIp, pfxBits] = m[1].split('/');
+              const mInt = prefixToMaskInt(Number(pfxBits || 24)) || 0xffffff00;
+              const mStr = [24, 16, 8, 0].map(s => (mInt >>> s) & 255).join('.');
+              node.staticRoutes.push({ prefix: pfxIp, mask: mStr, nextHop: m[2] });
+            }
+            saveStateOffline(false);
+            node.cliState.buffer.push(`Added Linux kernel route: ${m[1]} via ${m[2]}`);
+          }
+        } else if (lower === 'uname -a') {
+          node.cliState.buffer.push(`Linux ${node.hostname} 6.8.0-45-generic #45-Ubuntu SMP PREEMPT_DYNAMIC x86_64 GNU/Linux (${spec.os})`);
+        } else if (lower === 'uptime') {
+          node.cliState.buffer.push(` 13:18:42 up 28 days, 11:04,  1 user,  load average: 0.14, 0.18, 0.12`);
+        } else if (lower === 'free -m' || lower === 'free -h') {
+          node.cliState.buffer.push(`               total        used        free      shared  buff/cache   available\nMem:           32140        4820       21450         128        5870       26810\nSwap:           4096           0        4096`);
+        } else if (lower === 'df -h' || lower === 'lsblk') {
+          node.cliState.buffer.push(`Filesystem      Size  Used Avail Use% Mounted on\n/dev/nvme0n1p2  200G   24G  166G  13% /\ntmpfs            16G     0   16G   0% /dev/shm`);
+        } else if (lower === 'ps aux' || lower === 'top -b -n 1') {
+          node.cliState.buffer.push(`USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nroot           1  0.0  0.1 168940 13200 ?        Ss   Nov04   0:18 /sbin/init\nroot         812  0.1  0.2  15420  8940 ?        Ss   Nov04   0:04 sshd: /usr/sbin/sshd -D\nwww-data    1140  0.3  0.5  56320 22100 ?        S    Nov04   1:42 nginx: worker process\nroot        1390  0.8  1.4 984120 84200 ?        Ssl  Nov04  12:15 /usr/bin/containerd`);
+        } else if (lower === 'ss -tulpn' || lower === 'netstat -tulpn') {
+          node.cliState.buffer.push(`Netid  State   Recv-Q  Send-Q   Local Address:Port    Peer Address:Port  Process\ntcp    LISTEN  0       128            0.0.0.0:22           0.0.0.0:*      users:(("sshd",pid=812,fd=3))\ntcp    LISTEN  0       511            0.0.0.0:80           0.0.0.0:*      users:(("nginx",pid=1140,fd=6))\ntcp    LISTEN  0       511            0.0.0.0:443          0.0.0.0:*      users:(("nginx",pid=1140,fd=7))`);
+        } else if (lower === 'systemctl status' || lower.startsWith('systemctl ')) {
+          if (lower.startsWith('systemctl restart ')) {
+            const svc = cmd.slice(18).trim();
+            node.cliState.buffer.push(`Restarted ${svc}.service [OK]`);
+          } else {
+            const svcs = Object.entries(node.softwareStack?.services || {}).map(([k, v]) => `  ● ${k}.service - ${v}`).join('\n');
+            node.cliState.buffer.push(svcs || '  ● sshd.service - active (running)');
+          }
+        } else if (lower === 'dmidecode' || lower === 'lscpu') {
           const hm = spec.hwMeta || {};
-          node.cliState.buffer.push(`Vendor: ${hm.vendor || 'Standard'}\nProduct: ${hm.product || spec.label}\nBIOS: ${hm.biosVersion || 'UEFI'}\nCPU: ${hm.cpu || '8 vCPU'}\nRAM: ${hm.ram || '16 GB'}`);
-        } else if (lower === 'ls') {
+          node.cliState.buffer.push(`Vendor: ${hm.vendor || 'Standard'}\nProduct: ${hm.product || spec.label}\nBIOS: ${hm.biosVersion || 'UEFI 2.8'}\nBMC: ${hm.bmc || 'IPMI 2.0'}\nCPU: ${hm.cpu || '8 vCPU x86_64'}\nRAM: ${hm.ram || '16 GB ECC'}`);
+        } else if (lower === 'ls' || lower === 'ls -la') {
           node.cliState.buffer.push((node.attachments || []).map(a => a.name).join('  ') || '01-netplan-eth0.yaml');
-        } else if (lower === 'systemctl status' || lower === 'ss -tulpn') {
-          const svcs = Object.entries(node.softwareStack?.services || {}).map(([k, v]) => `  ● ${k}.service - ${v}`).join('\n');
-          node.cliState.buffer.push(svcs || '  ● sshd.service - active (running)');
-        } else if (lower.startsWith('nslookup ') || lower.startsWith('curl ')) {
-          const hostArg = cmd.split(/\s+/)[1] || 'google.com';
+        } else if (lower.startsWith('cat ')) {
+          const fname = cmd.slice(4).trim();
+          const att = (node.attachments || []).find(a => a.name === fname);
+          node.cliState.buffer.push(att ? att.content : `cat: ${fname}: No such file or directory`);
+        } else if (lower.startsWith('nslookup ') || lower.startsWith('dig ') || lower.startsWith('curl ') || lower.startsWith('traceroute ')) {
+          const parts = cmd.split(/\s+/);
+          const hostArg = parts[1] || 'google.com';
           const resolved = resolveTargetHostOrIp(hostArg);
-          node.cliState.buffer.push(`${hostArg} -> ${resolved.ip}`);
+          if (lower.startsWith('traceroute ')) {
+            const res = simulateIcmpPacket(node.id, hostArg, 'ICMP');
+            node.cliState.buffer.push(`traceroute to ${hostArg} (${resolved.ip}), 12 hops max, 60 byte packets`, ...res.lines);
+          } else if (lower.startsWith('curl ')) {
+            const res = simulateIcmpPacket(node.id, hostArg, 'HTTPS');
+            node.cliState.buffer.push(res.ok ? `HTTP/2 200 OK\nServer: cloudflare-edge\nContent-Type: text/html; charset=UTF-8\nConnected to ${hostArg} (${resolved.ip})` : `curl: (7) Failed to connect to ${hostArg} (${resolved.ip})`);
+          } else {
+            node.cliState.buffer.push(`Server:   ${node.dnsServer || '1.1.1.1'}\nAddress:  ${node.dnsServer || '1.1.1.1'}#53\n\nName:     ${hostArg}\nAddress:  ${resolved.ip}`);
+          }
         } else {
-          node.cliState.buffer.push(`bash: ${cmd.split(/\s+/)[0]}: command executed on ${node.hostname}`);
+          node.cliState.buffer.push(`bash: ${cmd.split(/\s+/)[0]}: command not found (type '?' for Linux server commands)`);
         }
         renderCliDrawer();
         return;
@@ -2529,19 +2761,19 @@
         const rts = getEffectiveRoutingTable(node);
         node.cliState.buffer.push('Codes: C - connected, S - static, G - default gateway');
         node.cliState.buffer.push(rts.length ? rts.map(r => `${r.proto}  ${r.prefix}/${r.mask} via ${r.nextHop}${r.outPort ? ` (${r.outPort})` : ''}`).join('\n') : 'Gateway of last resort is not set');
-      } else if (lower === 'show vlan brief' || lower === 'sh vlan brief') {
-        node.cliState.buffer.push('VLAN Name                             Status    Ports');
-        Object.entries(node.vlans || { 1: 'default' }).forEach(([vid, vname]) => {
-          node.cliState.buffer.push(`${String(vid).padEnd(4)} ${String(vname).padEnd(32)} active`);
+      } else if (lower === 'show interfaces status' || lower === 'sh interfaces status') {
+        node.cliState.buffer.push('Port       Name               Status       Vlan       Duplex Speed  Type');
+        Object.entries(node.interfaces).forEach(([p, i]) => {
+          const st = isPortPhysicallyUp(node, p) ? 'connected' : (i.adminUp !== false ? 'notconnect' : 'disabled');
+          node.cliState.buffer.push(`${p.padEnd(11)}${''.padEnd(19)}${st.padEnd(13)}${String(i.vlan || 1).padEnd(11)}a-full a-100G 100GBASE-SR4`);
         });
-      } else if (lower === 'show ip nat translations' || lower === 'sh ip nat translations') {
-        const tx = node.nat?.translations || [];
-        node.cliState.buffer.push('Pro Inside local      Inside global     Outside local');
-        node.cliState.buffer.push(tx.length ? tx.map(t => `${t.protocol.padEnd(3)} ${(t.insideLocal || '').padEnd(17)} ${(t.insideGlobal || '').padEnd(17)} ${t.outsideGlobal || ''}`).join('\n') : 'No active NAT translations.');
       } else if (lower === 'show mlag' || lower === 'sh mlag') {
-        node.cliState.buffer.push(`MLAG Configuration Summary:\n  Domain ID          : mlag-domain-1\n  Local Interface    : Port-Channel1\n  Peer Link Status   : Active`);
+        node.cliState.buffer.push(`MLAG Configuration:\n  domain-id          :        mlag-domain-1\n  local-interface    :               Vlan4094\n  peer-address       :           10.255.255.2\n  peer-link          :          Port-Channel1\n  state              :                 Active`);
       } else if (lower === 'show ip bgp summary' || lower === 'sh ip bgp summary') {
-        node.cliState.buffer.push(`BGP router identifier ${Object.values(node.interfaces).find(i => i.ip)?.ip || '10.0.0.1'}, local AS number ${node.bgp?.asn || 65001}`);
+        node.cliState.buffer.push(`BGP summary information for VRF default\nRouter identifier ${Object.values(node.interfaces).find(i => i.ip)?.ip || '10.0.0.1'}, local AS number ${node.bgp?.asn || 65001}`);
+      } else if (lower === 'write memory' || lower === 'wr' || lower === 'copy running-config startup-config') {
+        saveStateOffline(false);
+        node.cliState.buffer.push('Copy completed successfully.');
       } else if (lower === 'show running-config' || lower === 'sh run' || lower === 'show run') {
         const ifLines = Object.entries(node.interfaces).map(([p, i]) =>
           `interface ${p}\n ${i.ip ? `ip address ${i.ip} ${i.mask || '255.255.255.0'}` : 'no ip address'}\n ${i.adminUp !== false ? 'no shutdown' : 'shutdown'}`
@@ -2559,7 +2791,7 @@
     }
 
     /* =========================================================================
-       TOPOLOGY CANVAS, REALISTIC CHASSIS RENDERING & LINK POPOVER
+       TOPOLOGY CANVAS, REALISTIC CHASSIS RENDERING & CONTEXT MENUS
        ========================================================================= */
     function renderChassisVisual(node) {
       const spec = DEVICE_CATALOG[node.type] || DEVICE_CATALOG.ISR4331;
@@ -2655,6 +2887,55 @@
       });
     }
 
+    function deleteDeviceById(nodeId) {
+      const target = state.nodes.find(n => n.id === nodeId);
+      if (!target) return;
+      state.nodes = state.nodes.filter(n => n.id !== nodeId);
+      state.links = state.links.filter(l => l.srcId !== nodeId && l.dstId !== nodeId);
+      state.openCliTabs = state.openCliTabs.filter(id => id !== nodeId);
+      if (state.selectedNodeId === nodeId) state.selectedNodeId = state.nodes[0]?.id || null;
+      if (state.linkSourceId === nodeId) state.linkSourceId = null;
+      if (state.contextMenuNodeId === nodeId) state.contextMenuNodeId = null;
+      hideDeviceContextMenu();
+      hideLinkPopover();
+      renderTopology();
+      renderCliDrawer();
+      refreshQuickPingSelect();
+      if (state.rightPanelVisible && state.rightTab === 'inspector') {
+        renderInspector();
+      }
+      saveStateOffline(false);
+      showToast(`Deleted device ${target.hostname}.`, 'info');
+    }
+
+    function openDeviceContextMenu(nodeId, clientX, clientY) {
+      const node = state.nodes.find(n => n.id === nodeId);
+      const menu = document.getElementById('device-context-menu');
+      const container = document.getElementById('canvas-container');
+      if (!node || !menu || !container) return;
+
+      hideLinkPopover();
+      state.contextMenuNodeId = node.id;
+      state.selectedNodeId = node.id;
+      syncNodeSelectionClasses();
+
+      const spec = DEVICE_CATALOG[node.type] || DEVICE_CATALOG.ISR4331;
+      document.getElementById('ctx-device-title').textContent = node.hostname;
+      document.getElementById('ctx-device-model').textContent = spec.label.split(' ')[0];
+
+      const rect = container.getBoundingClientRect();
+      const left = Math.max(10, Math.min(clientX - rect.left, rect.width - 236));
+      const top = Math.max(10, Math.min(clientY - rect.top, rect.height - 172));
+      menu.style.left = `${left}px`;
+      menu.style.top = `${top}px`;
+      menu.classList.remove('hidden');
+    }
+
+    function hideDeviceContextMenu() {
+      state.contextMenuNodeId = null;
+      document.getElementById('device-context-menu')?.classList.add('hidden');
+    }
+
     function renderTopology() {
       const nodesLayer = document.getElementById('nodes-layer');
       const svg = document.getElementById('links-svg');
@@ -2695,6 +2976,7 @@
         line.setAttribute('class', `link-line pointer-events-auto ${state.selectedLinkId === link.id ? 'selected-link' : ''}`);
         line.addEventListener('click', (e) => {
           e.stopPropagation();
+          hideDeviceContextMenu();
           state.selectedLinkId = link.id;
           state.selectedNodeId = null;
           syncNodeSelectionClasses();
@@ -2732,9 +3014,17 @@
           </div>
         `;
 
+        // Right-click context menu on device
+        el.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openDeviceContextMenu(node.id, e.clientX, e.clientY);
+        });
+
         el.addEventListener('mousedown', (e) => {
           if (e.button !== 0) return;
           e.stopPropagation();
+          hideDeviceContextMenu();
           hideLinkPopover();
           if (state.selectedLinkId) {
             state.selectedLinkId = null;
@@ -2827,6 +3117,7 @@
         line.setAttribute('class', `link-line pointer-events-auto ${state.selectedLinkId === link.id ? 'selected-link' : ''}`);
         line.addEventListener('click', (e) => {
           e.stopPropagation();
+          hideDeviceContextMenu();
           state.selectedLinkId = link.id;
           state.selectedNodeId = null;
           syncNodeSelectionClasses();
@@ -3183,7 +3474,7 @@
 
       const node = state.nodes.find(n => n.id === state.selectedNodeId) || state.nodes.find(n => n.id === state.activeCliDeviceId) || null;
       if (!node) {
-        wrap.innerHTML = `<div class="bg-slate-950/75 border border-slate-800 rounded-xl p-4 text-xs text-slate-400">Click any device on the topology canvas to inspect its virtual OS stack, interfaces, and configuration options.</div>`;
+        wrap.innerHTML = `<div class="bg-slate-950/75 border border-slate-800 rounded-xl p-4 text-xs text-slate-400">Click or right-click any device on the topology canvas to inspect its virtual OS stack, interfaces, and configuration options.</div>`;
         return;
       }
 
@@ -3199,18 +3490,28 @@
         <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-[10px] font-mono text-sky-300">${d}</span>
       `).join('');
 
-      const ifRows = Object.entries(node.interfaces || {}).map(([p, i]) => `
-        <div class="bg-slate-900 border border-slate-800 rounded-lg p-2 space-y-1.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-mono font-semibold text-white">${p}</span>
-            <button data-toggle-port="${p}" class="insp-toggle-port px-2 py-0.5 rounded text-[10px] font-semibold ${i.adminUp !== false ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${i.adminUp !== false ? 'UP' : 'SHUT'}</button>
+      const ifRows = Object.entries(node.interfaces || {}).map(([p, i]) => {
+        const peer = getPeerEndpoint(node.id, p);
+        const peerNode = peer ? state.nodes.find(x => x.id === peer.peerId) : null;
+        const linkBadge = peerNode
+          ? `<span class="text-[10px] font-mono text-emerald-300">⇄ ${peerNode.hostname}:${peer.peerPort}</span>`
+          : `<span class="text-[10px] font-mono text-slate-500">unconnected</span>`;
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-2 space-y-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <div class="min-w-0">
+                <span class="text-xs font-mono font-semibold text-white block truncate">${p}</span>
+                ${linkBadge}
+              </div>
+              <button data-toggle-port="${p}" class="insp-toggle-port px-2 py-0.5 rounded text-[10px] font-semibold shrink-0 ${i.adminUp !== false ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${i.adminUp !== false ? 'UP' : 'SHUT'}</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input data-port-ip="${p}" type="text" value="${i.ip || ''}" placeholder="IPv4 (e.g. 192.168.1.1)" class="insp-port-ip flex-1 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] font-mono text-slate-200" />
+              <input data-port-mask="${p}" type="text" value="${i.mask || '255.255.255.0'}" placeholder="Mask" class="insp-port-mask w-28 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] font-mono text-slate-300" />
+            </div>
           </div>
-          <div class="flex items-center gap-1.5">
-            <input data-port-ip="${p}" type="text" value="${i.ip || ''}" placeholder="IPv4 (e.g. 192.168.1.1)" class="insp-port-ip flex-1 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] font-mono text-slate-200" />
-            <input data-port-mask="${p}" type="text" value="${i.mask || '255.255.255.0'}" placeholder="Mask" class="insp-port-mask w-28 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] font-mono text-slate-300" />
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
       const attachSection = spec.category === 'host' ? `
         <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-2">
@@ -3260,6 +3561,14 @@
         </div>
 
         <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-sky-300">Interfaces & Cable Connections</span>
+            <button id="insp-apply-ips" class="px-2 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-semibold">Apply IPs</button>
+          </div>
+          <div class="space-y-1.5">${ifRows}</div>
+        </div>
+
+        <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-2">
           <div class="text-xs font-bold text-emerald-300">Integrated Virtual OS & Software Stack</div>
           <div class="space-y-1">${svcBadges}</div>
           <div class="flex flex-wrap gap-1 pt-1">${daemonChips}</div>
@@ -3267,28 +3576,10 @@
 
         ${peripheralSection}
         ${attachSection}
-
-        <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-sky-300">Interfaces & IPv4</span>
-            <button id="insp-apply-ips" class="px-2 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-semibold">Apply IPs</button>
-          </div>
-          <div class="space-y-1.5">${ifRows}</div>
-        </div>
       `;
 
       document.getElementById('insp-open-cli')?.addEventListener('click', () => openDeviceCliTab(node.id, true));
-      document.getElementById('insp-delete-node')?.addEventListener('click', () => {
-        state.nodes = state.nodes.filter(n => n.id !== node.id);
-        state.links = state.links.filter(l => l.srcId !== node.id && l.dstId !== node.id);
-        state.openCliTabs = state.openCliTabs.filter(id => id !== node.id);
-        if (state.selectedNodeId === node.id) state.selectedNodeId = state.nodes[0]?.id || null;
-        renderTopology();
-        renderCliDrawer();
-        refreshQuickPingSelect();
-        renderInspector();
-        saveStateOffline(false);
-      });
+      document.getElementById('insp-delete-node')?.addEventListener('click', () => deleteDeviceById(node.id));
 
       document.getElementById('insp-toggle-nat')?.addEventListener('click', () => {
         node.nat = node.nat || { enabled: false, translations: [] };
@@ -3563,6 +3854,7 @@
       state.selectedLinkId = null;
       state.linkSourceId = null;
       state.packetLogs = [];
+      hideDeviceContextMenu();
       hideLinkPopover();
       renderTopology();
       renderCliDrawer();
@@ -3611,10 +3903,56 @@
         addDeviceToCanvas(typeKey, e.clientX - rect.left - 68, e.clientY - rect.top - 44);
       });
       canvasContainer?.addEventListener('click', () => {
+        hideDeviceContextMenu();
         hideLinkPopover();
         if (state.selectedLinkId) {
           state.selectedLinkId = null;
           renderTopologyLinksOnly();
+        }
+      });
+
+      // Device Right-Click Context Menu Actions
+      document.getElementById('ctx-connect-cable')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const nid = state.contextMenuNodeId;
+        const node = state.nodes.find(n => n.id === nid);
+        hideDeviceContextMenu();
+        if (!node) return;
+        state.toolMode = 'link';
+        state.linkSourceId = node.id;
+        updateToolModeUI();
+        syncNodeSelectionClasses();
+        showToast(`Connecting cable from ${node.hostname}: click target device.`, 'info');
+      });
+
+      document.getElementById('ctx-interfaces')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const nid = state.contextMenuNodeId;
+        hideDeviceContextMenu();
+        if (!nid) return;
+        state.selectedNodeId = nid;
+        syncNodeSelectionClasses();
+        setRightPanelTab('inspector');
+      });
+
+      document.getElementById('ctx-open-cli')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const nid = state.contextMenuNodeId;
+        hideDeviceContextMenu();
+        if (!nid) return;
+        activateDeviceFeatures(nid);
+      });
+
+      document.getElementById('ctx-delete-device')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const nid = state.contextMenuNodeId;
+        if (nid) deleteDeviceById(nid);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          hideDeviceContextMenu();
+          hideLinkPopover();
         }
       });
 
